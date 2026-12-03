@@ -74,9 +74,22 @@ private func spec(_ s: Animal) -> Spec {
     }
 }
 
+/// The species' proportions, squeezed towards the middle of the body when curled up.
+private func posedSpec(_ species: Animal, _ pose: RigPose) -> Spec {
+    var s = spec(species)
+    guard pose.curl else { return s }
+    let k = 0.7, cx = s.bodyC.x
+    let pull = { (x: Double) in cx + (x - cx) * k }
+    s.bodyR = (s.bodyR.x * k, s.bodyR.y * 1.08)
+    s.hipX = pull(s.hipX)
+    s.shoulderX = pull(s.shoulderX)
+    s.headC.x = pull(s.headC.x) - 2
+    return s
+}
+
 /// Builds the list of parts for an animal in a pose.
 public func buildParts(_ species: Animal, _ pose: RigPose) -> [Part] {
-    var b = Builder(species: species, spec: spec(species), pose: pose)
+    var b = Builder(species: species, spec: posedSpec(species, pose), pose: pose)
     b.build()
     return b.parts
 }
@@ -297,7 +310,8 @@ private struct Builder {
         case .flyingSquirrel:
             // The gliding flap: stretched out between the legs mid-air, folded along the side otherwise.
             let hip = body(RigPoint(x: spec.hipX, y: spec.bodyC.y)), shoulder = body(RigPoint(x: spec.shoulderX, y: spec.bodyC.y))
-            if pose.mode == .standing && pose.swing[3] > 0.4 {
+            // Spread only when the front legs reach forward (not up to an edge while hanging).
+            if pose.mode == .standing && pose.swing[3] > 0.4 && cos(pose.swing[3]) > 0 {
                 let back = feet[1] + RigPoint(x: 0, y: -1.5), front = feet[3] + RigPoint(x: 0, y: -1.5)
                 add(.triangle(hip, shoulder, front, round: 0.6), spec.fur.shade(-0.06), G.body)
                 add(.triangle(hip, front, back, round: 0.6), spec.fur.shade(-0.06), G.body)
@@ -713,7 +727,7 @@ private struct Builder {
 
 /// Where the head sits in a pose (for preview crops).
 public func buildHeadCenter(_ species: Animal, _ pose: RigPose) -> RigPoint {
-    var b = Builder(species: species, spec: spec(species), pose: pose)
+    var b = Builder(species: species, spec: posedSpec(species, pose), pose: pose)
     b.build()
     return b.headCenter
 }
