@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var walkOnWindowsItem: NSMenuItem?
     private var loginItem: NSMenuItem?
     private var animalItems: [NSMenuItem] = []
+    private var mixedItems: [NSMenuItem] = []
     private var entryItems: [NSMenuItem] = []
     private var finaleItem: NSMenuItem?
     private var bringBackItem: NSMenuItem?
@@ -94,6 +95,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.tag = i
             animalItems.append(item)
         }
+        animalMenu.addItem(.separator())
+        let mixedMenu = NSMenu()
+        for (i, animal) in Animal.allCases.enumerated() {
+            let item = mixedMenu.addItem(withTitle: animal.title, action: #selector(toggleMixedAnimal(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = i
+            mixedItems.append(item)
+        }
+        animalMenu.addItem(withTitle: "Animals in Mixed", action: nil, keyEquivalent: "").submenu = mixedMenu
         menu.addItem(withTitle: "Animal (All Pets)", action: nil, keyEquivalent: "").submenu = animalMenu
         let entryMenu = NSMenu()
         for (i, style) in EntryStyle.allCases.enumerated() {
@@ -146,6 +156,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         loginItem?.toolTip = LaunchAtLogin.isAvailable ? nil : "Available when running Desktop Sheep.app"
         for item in entryItems { item.state = EntryStyle.allCases[item.tag] == store.settings.entryStyle ? .on : .off }
         for item in animalItems { item.state = AnimalChoice.all[item.tag] == store.settings.animal ? .on : .off }
+        for item in mixedItems { item.state = store.settings.excludedFromMixed.contains(Animal.allCases[item.tag]) ? .off : .on }
     }
 
     @objc private func addPetAction() { store.update { $0.petCount += 1 } }
@@ -215,6 +226,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func chooseEntry(_ sender: NSMenuItem) { store.update { $0.entryStyle = EntryStyle.allCases[sender.tag] } }
     @objc private func chooseAnimal(_ sender: NSMenuItem) { store.update { $0.animal = AnimalChoice.all[sender.tag] } }
+    /// Keeps at least one animal in Mixed.
+    @objc private func toggleMixedAnimal(_ sender: NSMenuItem) {
+        let animal = Animal.allCases[sender.tag]
+        store.update { s in
+            if s.excludedFromMixed.contains(animal) { s.excludedFromMixed.remove(animal) }
+            else if s.excludedFromMixed.count < Animal.allCases.count - 1 { s.excludedFromMixed.insert(animal) }
+        }
+    }
 
     // MARK: Flock
 
@@ -225,7 +244,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if store.settings.animal != currentAnimalChoice {
             currentAnimalChoice = store.settings.animal
             for controller in flock {
-                controller.sheep.animal = store.settings.animal.pick(using: &rng)
+                controller.sheep.animal = store.settings.pickAnimal(using: &rng)
+                controller.render()
+            }
+        }
+        // Pets of an animal just taken out of Mixed become one that's still in.
+        if store.settings.animal == .mixed {
+            for controller in flock where !store.settings.mixedAnimals.contains(controller.sheep.animal) {
+                controller.sheep.animal = store.settings.pickAnimal(using: &rng)
                 controller.render()
             }
         }
@@ -250,7 +276,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         while flock.count > store.settings.petCount { flock.removeLast().close() }
         while flock.count < store.settings.petCount {
             let config = currentConfig()
-            let animal = store.settings.animal.pick(using: &rng)
+            let animal = store.settings.pickAnimal(using: &rng)
             flock.append(PetController(sheep: Pet.spawn(in: world, rng: &rng, animal: animal, entry: store.settings.entryStyle, config: config)))
         }
     }

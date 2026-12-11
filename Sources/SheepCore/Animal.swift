@@ -71,10 +71,11 @@ public enum AnimalChoice: Codable, Hashable, Sendable {
         }
     }
 
-    public func pick<R: RandomNumberGenerator>(using rng: inout R) -> Animal {
+    /// `mixed` draws from `pool`, or from every animal when the pool is empty.
+    public func pick<R: RandomNumberGenerator>(using rng: inout R, from pool: [Animal] = Animal.allCases) -> Animal {
         switch self {
         case let .only(animal): return animal
-        case .mixed: return Animal.allCases.randomElement(using: &rng)!
+        case .mixed: return (pool.isEmpty ? Animal.allCases : pool).randomElement(using: &rng)!
         }
     }
 

@@ -22,6 +22,19 @@ import Testing
         #expect(s.disabledBehaviors == [.sleep])
     }
 
+    @Test func mixedOnlyPicksIncludedAnimals() throws {
+        var s = PetSettings()
+        s.animal = .mixed
+        s.excludedFromMixed = [.tiger, .elephant]
+        var rng = SeededGenerator(seed: 3)
+        let picks = Set((0..<200).map { _ in s.pickAnimal(using: &rng) })
+        #expect(picks == Set(Animal.allCases).subtracting([.tiger, .elephant]))
+        let data = try JSONEncoder().encode(s)
+        #expect(try JSONDecoder().decode(PetSettings.self, from: data) == s)
+        s.excludedFromMixed = Set(Animal.allCases)
+        #expect(s.clamped().excludedFromMixed.isEmpty)
+    }
+
     @Test func clampsOutOfRangeValues() throws {
         let json = #"{"petCount": 500, "speed": 99}"#
         let s = try JSONDecoder().decode(PetSettings.self, from: Data(json.utf8))
