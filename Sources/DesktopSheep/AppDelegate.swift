@@ -167,6 +167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             case .finale: sounds.play(.finale(pet.finaleStyle), now: now)
             case .hunt: sounds.play(.roar, now: now)
             case .devour: sounds.play(.chomp, now: now)
+            case .petted: sounds.play(.call(for: pet.animal), now: now)
             default: break
             }
         }

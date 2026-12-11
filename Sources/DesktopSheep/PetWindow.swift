@@ -10,6 +10,7 @@ final class PetController {
     private let view: PetView
     private var dragOffset = CGPoint.zero
     private var lastDragTime: TimeInterval = 0
+    private var pressStart: (location: CGPoint, time: TimeInterval, grounded: Bool)?
 
     init(sheep: Pet) {
         self.sheep = sheep
@@ -91,6 +92,7 @@ final class PetController {
 
     func mouseDown(_ event: NSEvent) {
         let mouse = NSEvent.mouseLocation
+        pressStart = (mouse, event.timestamp, sheep.behavior.isGrounded)
         dragOffset = CGPoint(x: sheep.x - mouse.x, y: sheep.y - mouse.y)
         lastDragTime = event.timestamp
         sheep.beginDrag()
@@ -125,6 +127,15 @@ final class PetController {
     }
 
     func mouseUp(_ event: NSEvent) {
+        // A quick click without moving pets it instead of dropping it.
+        if let press = pressStart, press.grounded, event.timestamp - press.time < 0.4,
+           hypot(NSEvent.mouseLocation.x - press.location.x, NSEvent.mouseLocation.y - press.location.y) < 4 {
+            pressStart = nil
+            sheep.bePetted()
+            render()
+            return
+        }
+        pressStart = nil
         // Holding still before letting go drops the sheep instead of throwing it.
         if event.timestamp - lastDragTime > 0.08 {
             sheep.vx = 0
