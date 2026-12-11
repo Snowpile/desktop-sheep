@@ -195,9 +195,10 @@ extension PetArt {
             let s = Double(w) * 0.12
             r.swing = [s, -s, -s, s]
             if pose.gear == .grip {
-                // Hanging on: front legs reach straight up to the edge.
-                r.swing[2] = .pi - 0.12 + s
-                r.swing[3] = .pi + 0.08 - s
+                // Hanging on: front up, rear sagging, front legs reaching straight up to the edge.
+                r.bodyTilt = -0.32
+                r.swing[2] = .pi - 0.05 + s
+                r.swing[3] = .pi + 0.05 - s
             }
         }
         if r.mode == .standing {

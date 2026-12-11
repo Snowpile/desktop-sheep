@@ -452,8 +452,8 @@ public enum PetArt {
             $0.legs = .dangling(wiggle: w)
             $0.eyes = .wide
             $0.earUp = true
-            // Head tucked below the paws so they show above it, gripping the edge.
-            $0.headDY = 3
+            // Head hanging below the edge so the gripping paws show above it.
+            $0.headDY = 4
             $0.headDX = 1
             $0.bodyDY = 1
             $0.tailDY = w > 0 ? -1 : 0
