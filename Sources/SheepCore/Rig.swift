@@ -163,6 +163,8 @@ public struct RigPose: Sendable {
     public var extra = RigExtra.none
     public var frame = 0
     public var seasonal = Seasonal.none
+    /// Curled up into a ball (rolling): shorter, rounder body with the head pulled in.
+    public var curl = false
 
     public init() {}
 }

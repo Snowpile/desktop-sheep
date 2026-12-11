@@ -6,6 +6,7 @@ import SheepCore
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let store = SettingsStore()
     private lazy var settingsWindow = SettingsWindowController(store: store)
+    private let updater = Updater()
     private var flock: [PetController] = []
     private var statusItem: NSStatusItem?
     private var timer: Timer?
@@ -46,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         syncFlock()
         currentAnimalChoice = store.settings.animal
         store.observe { [weak self] _ in self?.settingsChanged() }
+        updater.start { [weak self] in self?.store.settings.autoUpdate ?? false }
 
         let timer = Timer(timeInterval: 1.0 / 30, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
         RunLoop.main.add(timer, forMode: .common)
@@ -127,6 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(menu, "Settings…", #selector(showSettings), ",")
         soundsItem = add(menu, "Sounds", #selector(toggleSounds), "")
         loginItem = add(menu, "Launch at Login", #selector(toggleLaunchAtLogin), "")
+        add(menu, "Check for Updates…", #selector(checkForUpdates), "")
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Desktop Sheep", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
@@ -164,6 +167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleWalkOnWindows() { store.update { $0.walkOnWindows.toggle() } }
     @objc private func showSettings() { settingsWindow.show() }
     @objc private func toggleLaunchAtLogin() { LaunchAtLogin.toggle() }
+    @objc private func checkForUpdates() { updater.check(manual: true) }
     @objc private func toggleSounds() { store.update { $0.sounds.toggle() } }
 
     /// Sounds for what pets just started doing.
@@ -178,6 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             case .finale: sounds.play(.finale(pet.finaleStyle), now: now)
             case .hunt: sounds.play(.roar, now: now)
             case .devour: sounds.play(.chomp, now: now)
+            case .petted: sounds.play(.call(for: pet.animal), now: now)
             default: break
             }
         }

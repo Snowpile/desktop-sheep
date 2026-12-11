@@ -110,7 +110,7 @@ do {
     let picks: [(String, Behavior, Int)] = [
         ("stand", .stand, 0), ("walk", .walk, 1), ("run", .run, 0), ("sit", .sit, 0), ("sleep", .sleep, 3),
         ("eat", .eat, 1), ("call", .call, 4), ("climb", .climb, 1), ("hang", .hang, 0), ("tumble", .tumble, 2),
-        ("dig", .dig, 0), ("butterfly", .butterfly, 2), ("nuzzle", .nuzzle, 2), ("play-fight", .playFight, 2),
+        ("dig", .dig, 0), ("butterfly", .butterfly, 2), ("nuzzle", .nuzzle, 2), ("petted", .petted, 1), ("play-fight", .playFight, 2),
         ("startled", .startled, 2), ("parachute", .parachute, 0), ("meteor", .meteor, 1), ("jetpack", .jetpack, 0),
         ("impact", .impact, 3), ("countdown", .countdown, 0),
     ]
@@ -217,7 +217,7 @@ do {
 // Activities up close: four frames each for a sheep and a cat, 4x.
 do {
     let picks: [(String, Behavior)] = [
-        ("dig", .dig), ("butterfly", .butterfly), ("nuzzle", .nuzzle), ("play-fight", .playFight),
+        ("dig", .dig), ("butterfly", .butterfly), ("nuzzle", .nuzzle), ("petted", .petted), ("play-fight", .playFight),
         ("startled", .startled), ("climb", .climb), ("hang", .hang), ("tumble", .tumble),
     ]
     let animals: [Animal] = [.sheep, .cat], frameCount = 4
@@ -235,7 +235,9 @@ do {
             let frames = PetArt.frames(for: pick.1, animal: animal)
             for f in 0..<frameCount {
                 let c = a * frameCount + f
-                let canvas = PetArt.render(frames[(f * max(frames.count / frameCount, 1)) % frames.count], animal: animal)
+                // Tumbles show one whole roll (consecutive quarter turns); the rest sample evenly.
+                let index = pick.1 == .tumble ? f : f * max(frames.count / frameCount, 1)
+                let canvas = PetArt.render(frames[index % frames.count], animal: animal)
                 let ox = rowLabelWidth + Double(c) * cellPx
                 ctx.setFillColor(VectorStyle.cg((r + c) % 2 == 0 ? RGB(0xE9E6DF) : RGB(0xEFEDE7)))
                 ctx.fill(CGRect(x: ox, y: y, width: cellPx, height: cellPx))
