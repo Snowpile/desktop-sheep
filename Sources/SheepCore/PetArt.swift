@@ -98,6 +98,8 @@ public struct Pose: Hashable, Sendable {
     public var seasonal: Seasonal = .none
     /// Quarter turns of the whole pet: 1 = head up (climbing), 2 = upside down, 3 = head down.
     public var rotation = 0
+    /// Curled into a ball for a roll: squeezed round and kept touching the ground whatever the rotation.
+    public var curled = false
 
     public enum Gear: Hashable, Sendable {
         case none
@@ -452,8 +454,8 @@ public enum PetArt {
             $0.legs = .dangling(wiggle: w)
             $0.eyes = .wide
             $0.earUp = true
-            // Head tucked below the paws so they show above it, gripping the edge.
-            $0.headDY = 3
+            // Head hanging below the edge so the gripping paws show above it.
+            $0.headDY = 4
             $0.headDX = 1
             $0.bodyDY = 1
             $0.tailDY = w > 0 ? -1 : 0
@@ -471,6 +473,7 @@ public enum PetArt {
             $0.headDY = 2
             $0.eyes = .closed
             $0.rotation = r
+            $0.curled = true
             $0.shadow = r == 0
         }
     }

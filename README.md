@@ -25,6 +25,10 @@ window it was standing on moves or closes. Click a pet to pet it, or pick it up 
   (both can be turned off in Settings).
 - Optional **Sounds** (off by default; menu or Settings): short original sounds synthesized in
   code: bleat, meow, bark, squeak, chirp, thuds, and pops, poofs and booms for the finale.
+- Self-updating when built from a clone with `scripts/bundle.sh`: shortly after launch and once
+  a day it checks GitHub for a newer `main`; if the clone is on a clean `main` it pulls,
+  rebuilds in place and relaunches. **Check for Updates…** in the menu checks now; turn it off
+  under Settings › Updates. Copies downloaded from a release don't update themselves.
 - **Launch at Login** menu toggle (uses `SMAppService`; only in the bundled .app, and macOS may
   ask you to allow it under System Settings › General › Login Items).
 - Settings window: animal, number of pets, entry style, finale style, walk on windows,
@@ -34,7 +38,7 @@ window it was standing on moves or closes. Click a pet to pet it, or pick it up 
   drifting down on a parachute, as a flaming meteor that lands with a dazed thud, by jetpack from
   the side of the screen, or a surprise pick.
 - **Grand Finale** (menu, with a confirmation): after a 3-2-1 countdown over their heads, all
-  pets go at once: burn to a pile of ash that blows away, explode into confetti, vanish in a puff,
+  pets go at once: burn to a pile of ash that blows away, explode in a fireball, vanish in a puff,
   float away on balloons, get beamed up, shrink to nothing, or a surprise mix. Afterwards the menu
   offers **Bring Back Pets**.
 - Pets notice the mouse cursor: idle pets look at it, now and then one chases it, and a fast

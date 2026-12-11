@@ -235,7 +235,9 @@ do {
             let frames = PetArt.frames(for: pick.1, animal: animal)
             for f in 0..<frameCount {
                 let c = a * frameCount + f
-                let canvas = PetArt.render(frames[(f * max(frames.count / frameCount, 1)) % frames.count], animal: animal)
+                // Tumbles show one whole roll (consecutive quarter turns); the rest sample evenly.
+                let index = pick.1 == .tumble ? f : f * max(frames.count / frameCount, 1)
+                let canvas = PetArt.render(frames[index % frames.count], animal: animal)
                 let ox = rowLabelWidth + Double(c) * cellPx
                 ctx.setFillColor(VectorStyle.cg((r + c) % 2 == 0 ? RGB(0xE9E6DF) : RGB(0xEFEDE7)))
                 ctx.fill(CGRect(x: ox, y: y, width: cellPx, height: cellPx))
