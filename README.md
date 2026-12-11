@@ -25,8 +25,8 @@ window it was standing on moves or closes. Pick it up with the mouse and drop or
   (both can be turned off in Settings).
 - Optional **Sounds** (off by default; menu or Settings): short original sounds synthesized in
   code: bleat, meow, bark, squeak, chirp, thuds, and pops, poofs and booms for the finale.
-- Self-updating when built from a clone with `scripts/bundle.sh`: shortly after launch and every
-  6 hours it checks GitHub for a newer `main`; if the clone is on a clean `main` it pulls,
+- Self-updating when built from a clone with `scripts/bundle.sh`: shortly after launch and once
+  a day it checks GitHub for a newer `main`; if the clone is on a clean `main` it pulls,
   rebuilds in place and relaunches. **Check for Updates…** in the menu checks now; turn it off
   under Settings › Updates. Copies downloaded from a release don't update themselves.
 - **Launch at Login** menu toggle (uses `SMAppService`; only in the bundled .app, and macOS may

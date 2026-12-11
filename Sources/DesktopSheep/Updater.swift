@@ -7,14 +7,14 @@ import SheepCore
 @MainActor
 final class Updater {
     nonisolated static let repo = "Snowpile/desktop-sheep"
-    static let interval: TimeInterval = 6 * 60 * 60
+    static let interval: TimeInterval = 24 * 60 * 60
 
     private let builtCommit = Bundle.main.object(forInfoDictionaryKey: "DSSourceCommit") as? String
     private let sourceDir = (Bundle.main.object(forInfoDictionaryKey: "DSSourceDir") as? String).map { URL(fileURLWithPath: $0) }
     private var timer: Timer?
     private var busy = false
 
-    /// Checks shortly after launch and then every few hours while `enabled` says so.
+    /// Checks shortly after launch and then once a day while `enabled` says so.
     func start(enabled: @escaping @MainActor () -> Bool) {
         let first = Timer(timeInterval: 60, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { if enabled() { self?.check(manual: false) } }
