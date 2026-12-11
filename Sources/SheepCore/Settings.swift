@@ -44,6 +44,8 @@ public struct PetSettings: Codable, Equatable, Sendable {
     public var newPetAfterWalkOff = true
     /// Stored as the disabled set so behaviors added in later versions start enabled.
     public var disabledBehaviors: Set<Behavior> = []
+    /// Animals left out of Mixed. Stored this way so animals added later join Mixed.
+    public var excludedFromMixed: Set<Animal> = []
     /// Multiplies walking and running speed.
     public var speed = 1.0
     /// Short synthesized sound effects (off by default).
@@ -61,6 +63,17 @@ public struct PetSettings: Codable, Equatable, Sendable {
         Set(Behavior.allCases).subtracting(disabledBehaviors)
     }
 
+    /// The animals Mixed picks from; never empty.
+    public var mixedAnimals: [Animal] {
+        let pool = Animal.allCases.filter { !excludedFromMixed.contains($0) }
+        return pool.isEmpty ? Animal.allCases : pool
+    }
+
+    /// An animal for a new pet under the current choice.
+    public func pickAnimal<R: RandomNumberGenerator>(using rng: inout R) -> Animal {
+        animal.pick(using: &rng, from: mixedAnimals)
+    }
+
     public func isEnabled(_ behavior: Behavior) -> Bool { !disabledBehaviors.contains(behavior) }
 
     public mutating func setEnabled(_ behavior: Behavior, _ enabled: Bool) {
@@ -73,6 +86,7 @@ public struct PetSettings: Codable, Equatable, Sendable {
         s.petCount = min(max(petCount, 0), Self.maxPets)
         s.speed = min(max(speed.isFinite ? speed : 1, Self.speedRange.lowerBound), Self.speedRange.upperBound)
         s.disabledBehaviors = disabledBehaviors.intersection(Self.toggleableBehaviors)
+        if excludedFromMixed.count >= Animal.allCases.count { s.excludedFromMixed = [] }
         return s
     }
 
@@ -94,7 +108,7 @@ public struct PetSettings: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case petCount, animal, entryStyle, finaleStyle, walkOnWindows, walkOffScreen, newPetAfterWalkOff, disabledBehaviors, speed, sounds, timeOfDay, seasonalTouches, autoUpdate
+        case petCount, animal, entryStyle, finaleStyle, walkOnWindows, walkOffScreen, newPetAfterWalkOff, disabledBehaviors, excludedFromMixed, speed, sounds, timeOfDay, seasonalTouches, autoUpdate
     }
 
     public init(from decoder: Decoder) throws {
@@ -110,6 +124,8 @@ public struct PetSettings: Codable, Equatable, Sendable {
         // Decode names one by one so a behavior removed in a later version doesn't drop the rest.
         let names = (try? c.decodeIfPresent([String].self, forKey: .disabledBehaviors)) ?? []
         disabledBehaviors = Set(names.map { $0 == "bleat" ? "call" : $0 }.compactMap(Behavior.init(rawValue:)))
+        let excluded = (try? c.decodeIfPresent([String].self, forKey: .excludedFromMixed)) ?? []
+        excludedFromMixed = Set(excluded.compactMap(Animal.init(rawValue:)))
         speed = (try? c.decodeIfPresent(Double.self, forKey: .speed)) ?? d.speed
         sounds = (try? c.decodeIfPresent(Bool.self, forKey: .sounds)) ?? d.sounds
         timeOfDay = (try? c.decodeIfPresent(Bool.self, forKey: .timeOfDay)) ?? d.timeOfDay
@@ -128,6 +144,7 @@ public struct PetSettings: Codable, Equatable, Sendable {
         try c.encode(walkOffScreen, forKey: .walkOffScreen)
         try c.encode(newPetAfterWalkOff, forKey: .newPetAfterWalkOff)
         try c.encode(disabledBehaviors.map(\.rawValue).sorted(), forKey: .disabledBehaviors)
+        try c.encode(excludedFromMixed.map(\.rawValue).sorted(), forKey: .excludedFromMixed)
         try c.encode(speed, forKey: .speed)
         try c.encode(sounds, forKey: .sounds)
         try c.encode(timeOfDay, forKey: .timeOfDay)

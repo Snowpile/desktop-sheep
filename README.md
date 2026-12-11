@@ -18,7 +18,7 @@ window it was standing on moves or closes. Click a pet to pet it, or pick it up 
   elephant trumpets and snacks on peanuts, and the flying squirrel chitters, nibbles an acorn and
   spreads its gliding flaps when it falls. The tiger roars, gnaws a drumstick and now and then
   chases down another pet and eats it; the eaten pet comes back a few seconds later (switch this
-  off with **Tigers eat other pets** in Settings). Pick one for all pets (or **Mixed**) from the menu or Settings; right-click a
+  off with **Tigers eat other pets** in Settings). Pick one for all pets (or **Mixed**, choosing which animals it includes under **Animals in Mixed**) from the menu or Settings; right-click a
   single pet to change just that one.
 - Time of day and seasons: pets sleep more (and longer) at night and are livelier in the
   morning; in December they wear Santa hats and in October pumpkins keep resting pets company
