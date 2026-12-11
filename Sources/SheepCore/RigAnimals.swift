@@ -209,9 +209,9 @@ private struct Builder {
                 let far = i % 2 == 0
                 let baseX = (i < 2 ? spec.hipX : spec.shoulderX) + (far ? spec.farOffset : 0)
                 if cos(pose.swing[i]) < 0 {
-                    // Reaching up (hanging from an edge): the leg leaves from the top of the shoulder
-                    // so it doesn't cross the body, and the paw stays on the grip line.
-                    let top = body(RigPoint(x: baseX + 1, y: spec.bodyC.y - spec.bodyR.y * 0.45))
+                    // Reaching up (hanging from an edge): the leg leaves from the front of the chest,
+                    // which the tilted body raises, and the paw stays on the grip line.
+                    let top = body(RigPoint(x: baseX + 3, y: spec.bodyC.y - spec.bodyR.y * 0.1))
                     let foot = RigPoint(x: top.x + sin(pose.swing[i]) * (top.y - gripY), y: gripY)
                     leg(top: top, foot: foot, far: far, back: i < 2)
                     continue
