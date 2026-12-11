@@ -72,6 +72,16 @@ public struct ColorCanvas: Equatable, Sendable {
         } }
     }
 
+    /// Moves everything so the solid pixels are centered on `centerX` with the lowest on `row`.
+    mutating func settle(onto row: Int, centerX: Int) {
+        let solid = (0..<height).flatMap { y in (0..<width).filter { isSolid($0, y) }.map { (x: $0, y: y) } }
+        guard let lowest = solid.map(\.y).max(), let left = solid.map(\.x).min(), let right = solid.map(\.x).max() else { return }
+        let dx = centerX - (left + right) / 2, dy = row - lowest
+        guard dx != 0 || dy != 0 else { return }
+        let src = self
+        for y in 0..<height { for x in 0..<width { pixels[y * width + x] = src[x - dx, y - dy] } }
+    }
+
     /// Rotates counter-clockwise on screen by quarter turns around (cx, cy).
     mutating func rotate(quarterTurns: Int, cx: Int, cy: Int) {
         for _ in 0..<((quarterTurns % 4 + 4) % 4) {
@@ -136,6 +146,7 @@ extension PetArt {
             let center = pose.legs == .folded ? (x: 40, y: 52) : rotationCenter
             out.rotate(quarterTurns: pose.rotation, cx: center.x, cy: center.y)
         }
+        if pose.curled { out.settle(onto: groundRow - 1, centerX: width / 2) }
         return out
     }
 
@@ -177,15 +188,17 @@ extension PetArt {
             r.lift = lifted.map { $0 ? 1.5 : 0 }
         case .folded:
             r.mode = pose.posture == .lying ? .lying : .sitting
+            r.curl = pose.curled
         case .spread:
             r.swing = [-0.7, -0.5, 0.7, 0.5]
         case let .dangling(w):
             let s = Double(w) * 0.12
             r.swing = [s, -s, -s, s]
             if pose.gear == .grip {
-                // Hanging on: front legs reach straight up to the edge.
-                r.swing[2] = .pi - 0.12 + s
-                r.swing[3] = .pi + 0.08 - s
+                // Hanging on: front up, rear sagging, front legs reaching straight up to the edge.
+                r.bodyTilt = -0.32
+                r.swing[2] = .pi - 0.05 + s
+                r.swing[3] = .pi + 0.05 - s
             }
         }
         if r.mode == .standing {
