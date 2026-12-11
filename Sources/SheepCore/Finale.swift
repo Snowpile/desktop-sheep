@@ -372,7 +372,7 @@ extension PetArt {
             let vx = (Double(k % 4) - 1.5) * 1.1, vy = -2.2 - Double(k % 3) * 0.5
             let x = Int(mouth.x + vx * t), y = Int(mouth.y + vy * t + 0.3 * t * t)
             if k % 3 == 2 {
-                c.pixelsFill(x: x, y: y, size: 2, 29) // a tuft of fur
+                c.pixelsFill(x: x, y: y, size: 2, k % 2 == 0 ? 40 : 41) // a tuft of fur
             } else {
                 c.pixelsSet(x, y, k % 2 == 0 ? 38 : 39)
             }

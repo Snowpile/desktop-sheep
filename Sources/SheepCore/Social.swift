@@ -97,6 +97,7 @@ public enum Social {
                     let j = pets.firstIndex { $0.id == partner.id }!
                     pets[j].beEaten(by: pet, rng: &rng)
                     pet.partnerID = nil
+                    pet.meal = partner.animal
                     pet.setBehavior(.devour, duration: Pet.durationRange(for: .devour).lowerBound)
                 }
             case .follow:

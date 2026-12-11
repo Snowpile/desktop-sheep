@@ -399,10 +399,14 @@ public struct Pet: Sendable {
         return pose.lift > 0 ? 1 / max(airborne, 0.1) : 0
     }
 
+    /// The animal a devouring tiger just caught.
+    public var meal: Animal?
+
     /// The current animation frame.
     public var pose: Pose {
         var p = PetArt.pose(for: behavior, animal: animal, time: animationTime, phase: phase, finale: finaleStyle)
         p.seasonal = config.seasonal
+        if case let .gore(f, _) = p.gear, let meal { p.gear = .gore(f, meal: meal) }
         return p
     }
 

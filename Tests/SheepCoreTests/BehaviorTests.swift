@@ -199,10 +199,15 @@ private func pet(_ x: Double, _ behavior: Behavior = .walk, facing: Facing = .ri
     @Test func tigerHuntsEatsAndThePetComesBack() {
         var tiger = pet(400, .stand, id: 1)
         tiger.animal = .tiger
-        var pets = [tiger, pet(700, .stand, id: 2)]
+        var prey = pet(700, .stand, id: 2)
+        prey.animal = .pig
+        var pets = [tiger, prey]
         simulate(&pets, in: world, seconds: 600) { $0[1].behavior == .eaten }
         #expect(pets[1].behavior == .eaten)
         #expect(pets[0].behavior == .devour)
+        // The leftovers are the pig's.
+        #expect(pets[0].meal == .pig)
+        if case let .gore(_, meal) = pets[0].pose.gear { #expect(meal == .pig) } else { Issue.record("no gore gear") }
         // Dangling from the tiger's mouth while it is gulped down, then out of sight.
         #expect(!pets[1].isAway && abs(pets[1].x - pets[0].x) < 60)
         simulate(&pets, in: world, seconds: PetArt.gulpSeconds + 0.1)
