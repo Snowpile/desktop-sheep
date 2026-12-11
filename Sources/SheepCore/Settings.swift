@@ -52,6 +52,8 @@ public struct PetSettings: Codable, Equatable, Sendable {
     public var timeOfDay = true
     /// Santa hats in December, pumpkins in October.
     public var seasonalTouches = true
+    /// When built from a clone, pull and rebuild when `main` moves on (see `UpdateCheck`).
+    public var autoUpdate = true
 
     public init() {}
 
@@ -92,7 +94,7 @@ public struct PetSettings: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case petCount, animal, entryStyle, finaleStyle, walkOnWindows, walkOffScreen, newPetAfterWalkOff, disabledBehaviors, speed, sounds, timeOfDay, seasonalTouches
+        case petCount, animal, entryStyle, finaleStyle, walkOnWindows, walkOffScreen, newPetAfterWalkOff, disabledBehaviors, speed, sounds, timeOfDay, seasonalTouches, autoUpdate
     }
 
     public init(from decoder: Decoder) throws {
@@ -112,6 +114,7 @@ public struct PetSettings: Codable, Equatable, Sendable {
         sounds = (try? c.decodeIfPresent(Bool.self, forKey: .sounds)) ?? d.sounds
         timeOfDay = (try? c.decodeIfPresent(Bool.self, forKey: .timeOfDay)) ?? d.timeOfDay
         seasonalTouches = (try? c.decodeIfPresent(Bool.self, forKey: .seasonalTouches)) ?? d.seasonalTouches
+        autoUpdate = (try? c.decodeIfPresent(Bool.self, forKey: .autoUpdate)) ?? d.autoUpdate
         self = clamped()
     }
 
@@ -129,5 +132,6 @@ public struct PetSettings: Codable, Equatable, Sendable {
         try c.encode(sounds, forKey: .sounds)
         try c.encode(timeOfDay, forKey: .timeOfDay)
         try c.encode(seasonalTouches, forKey: .seasonalTouches)
+        try c.encode(autoUpdate, forKey: .autoUpdate)
     }
 }
