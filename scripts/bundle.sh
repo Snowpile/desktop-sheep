@@ -7,6 +7,9 @@ cd "$(dirname "$0")/.."
 OUT_DIR="${1:-dist}"
 APP="$OUT_DIR/Desktop Sheep.app"
 VERSION="${VERSION:-0.1.0}"
+# Where this build came from, so the app can update itself from the same clone (see Updater).
+COMMIT="$(git rev-parse HEAD 2>/dev/null || true)"
+SOURCE_DIR="$(pwd)"
 
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)/DesktopSheep"
@@ -31,6 +34,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
+    <key>DSSourceCommit</key><string>$COMMIT</string>
+    <key>DSSourceDir</key><string>$SOURCE_DIR</string>
     <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Erik Forsman. MIT License.</string>
 </dict>
 </plist>

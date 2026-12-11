@@ -18,6 +18,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let soundsCheck = NSButton(checkboxWithTitle: "Play sounds (bleats, meows, barks…)", target: nil, action: nil)
     private let timeCheck = NSButton(checkboxWithTitle: "Sleepier at night, livelier in the morning", target: nil, action: nil)
     private let seasonCheck = NSButton(checkboxWithTitle: "Seasonal touches (December hats, October pumpkins)", target: nil, action: nil)
+    private let updateCheck = NSButton(checkboxWithTitle: "Update automatically when built from a clone", target: nil, action: nil)
     private let speedSlider = NSSlider()
     private let speedLabel = NSTextField(labelWithString: "")
     private var behaviorChecks: [Behavior: NSButton] = [:]
@@ -74,6 +75,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         timeCheck.action = #selector(timeChanged)
         seasonCheck.target = self
         seasonCheck.action = #selector(seasonChanged)
+        updateCheck.target = self
+        updateCheck.action = #selector(updateChanged)
         let mood = NSStackView(views: [timeCheck, seasonCheck])
         mood.orientation = .vertical
         mood.alignment = .leading
@@ -116,6 +119,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             [label("Speed:"), row(speedSlider, speedLabel)],
             [label("Sound:"), soundsCheck],
             [label("Calendar:"), mood],
+            [label("Updates:"), updateCheck],
             [label("Behaviors:"), behaviorStack],
         ])
         grid.rowSpacing = 10
@@ -192,6 +196,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         soundsCheck.state = s.sounds ? .on : .off
         timeCheck.state = s.timeOfDay ? .on : .off
         seasonCheck.state = s.seasonalTouches ? .on : .off
+        updateCheck.state = s.autoUpdate ? .on : .off
         speedSlider.doubleValue = s.speed
         speedLabel.stringValue = String(format: "%.2g×", s.speed)
         for (behavior, check) in behaviorChecks { check.state = s.isEnabled(behavior) ? .on : .off }
@@ -215,6 +220,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
     @objc private func timeChanged() { store.update { $0.timeOfDay = timeCheck.state == .on } }
     @objc private func seasonChanged() { store.update { $0.seasonalTouches = seasonCheck.state == .on } }
+    @objc private func updateChanged() { store.update { $0.autoUpdate = updateCheck.state == .on } }
     @objc private func soundsChanged() { store.update { $0.sounds = soundsCheck.state == .on } }
     @objc private func walkOffChanged() { store.update { $0.walkOffScreen = walkOffCheck.state == .on } }
     @objc private func newPetChanged() { store.update { $0.newPetAfterWalkOff = newPetCheck.state == .on } }
