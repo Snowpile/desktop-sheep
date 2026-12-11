@@ -109,12 +109,15 @@ extension PetArt {
     /// from the indexed effect layers scaled on top.
     public static func render(_ pose: Pose, animal: Animal = .sheep) -> ColorCanvas {
         var out = ColorCanvas(width: width, height: height)
+        var furAnimal = animal
+        if case let .gore(_, meal) = pose.gear { furAnimal = meal }
+        let fur = furColors(furAnimal)
         let liftPx = Int((Double(pose.lift) * layerScale).rounded())
 
         var behind = effectLayer(lift: pose.lift)
         drawGearBehind(&behind, pose.gear)
         drawFinaleBehind(&behind, pose.finale)
-        composite(behind, onto: &out)
+        composite(behind, onto: &out, fur: fur)
 
         if showsPet(pose.finale) {
             if pose.shadow { drawShadow(&out) }
@@ -128,7 +131,7 @@ extension PetArt {
         var front = effectLayer(lift: pose.lift)
         drawGearInFront(&front, pose.gear)
         drawFinaleFront(&front, pose.finale)
-        composite(front, onto: &out)
+        composite(front, onto: &out, fur: fur)
         if case let .blast(f) = pose.finale { drawBlast(&out, frame: f) }
 
         if pose.rotation % 4 != 0 {
@@ -147,7 +150,7 @@ extension PetArt {
     }
 
     /// Scales an effect layer onto the sprite so its ground and pet center line up with the rig's.
-    private static func composite(_ layer: PixelCanvas, onto out: inout ColorCanvas) {
+    private static func composite(_ layer: PixelCanvas, onto out: inout ColorCanvas, fur: (fur: RGB, dark: RGB)) {
         guard !layer.isBlank else { return }
         let layerCenter = Double(bodyOrigin.x + 18), layerGround = Double(layerSize - 1)
         let spriteCenter = Double(width) / 2
@@ -155,7 +158,7 @@ extension PetArt {
             let lx = Int((layerCenter + (Double(x) + 0.5 - spriteCenter) / layerScale).rounded(.down))
             let ly = Int((layerGround + 1 - (Double(groundRow) - (Double(y) + 0.5)) / layerScale).rounded(.down))
             let i = layer.pixel(lx, ly)
-            if i != 0 { out.blend(x, y, paletteRGB(i)) }
+            if i != 0 { out.blend(x, y, i == 40 ? fur.fur : i == 41 ? fur.dark : paletteRGB(i)) }
         } }
     }
 

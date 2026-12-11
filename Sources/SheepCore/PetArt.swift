@@ -113,7 +113,8 @@ public struct Pose: Hashable, Sendable {
         case grip
         case alert
         /// A tiger's meal: dripping chin while it chomps, then bones and a splat on the ground.
-        case gore(Int)
+        /// A tiger's meal; the leftovers take the eaten animal's fur and size.
+        case gore(Int, meal: Animal)
     }
 
     public init() {}
@@ -171,6 +172,8 @@ public enum PetArt {
         (0xFF, 0xE0, 0x5A, 170), // 37 tractor beam edge (translucent)
         (0x9E, 0x1B, 0x24, 255), // 38 blood
         (0xD8, 0x2A, 0x36, 255), // 39 bright blood
+        (0xC8, 0xC0, 0xB4, 255), // 40 fur (drawn in the animal's own fur color)
+        (0x6A, 0x60, 0x66, 255), // 41 dark fur (the animal's darker color)
     ]
 
     /// Fully opaque palette indices (used for hit testing; the shadow doesn't count).
@@ -273,7 +276,7 @@ public enum PetArt {
             $0.eyes = f < gulpFrames.count ? .closed : .happy
             $0.headDY = f < gulpFrames.count ? f % 2 : 0
             $0.tailDY = -1
-            $0.gear = .gore(f)
+            $0.gear = .gore(f, meal: .sheep)
         }
     }
 

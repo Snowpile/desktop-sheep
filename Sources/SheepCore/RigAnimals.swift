@@ -717,3 +717,14 @@ public func buildHeadCenter(_ species: Animal, _ pose: RigPose) -> RigPoint {
     b.build()
     return b.headCenter
 }
+
+extension PetArt {
+    /// Half the body's length in rig pixels; a rough measure of the animal's size.
+    static func bodyLength(_ animal: Animal) -> Double { spec(animal).bodyR.x }
+
+    /// What the effect layers' fur slots (40, 41) are drawn in for this animal.
+    static func furColors(_ animal: Animal) -> (fur: RGB, dark: RGB) {
+        let s = spec(animal)
+        return (s.fur, s.dark)
+    }
+}

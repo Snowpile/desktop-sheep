@@ -282,7 +282,8 @@ do {
 do {
     let tigerFrames = PetArt.frames(for: .devour, animal: .tiger), gulp = PetArt.frames(for: .eaten, animal: .sheep)
     let z = 4.0, cellW = 130.0 * z, cellH = Double(PetArt.height) * z, shown = [0, 2, 4, 6, 8, 10, 13, 16]
-    let w = Int(cellW * Double(shown.count)), h = Int(labelHeight + cellH)
+    let meals = Animal.allCases.filter { $0 != .tiger }, leftoverW = 100.0 * z
+    let w = Int(max(cellW * Double(shown.count), leftoverW * Double(meals.count))), h = Int(labelHeight * 2 + cellH * 2)
     let ctx = makeContext(width: w, height: h)
     ctx.setFillColor(VectorStyle.cg(background))
     ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
@@ -294,14 +295,28 @@ do {
         // Same offsets as `Pet.beEaten`: 36 right of the tiger and 10 up.
         let prey = f < gulp.count ? [(PetArt.render(gulp[f], animal: .sheep), 36, -10)] : []
         for (canvas, dx, dy) in prey + [(PetArt.render(tigerFrames[f], animal: .tiger), 0, 0)] {
-            for py in 0..<canvas.height { for px in 0..<canvas.width {
-                let v = canvas[px, py]
-                guard v & 0xFF != 0 else { continue }
-                ctx.setFillColor(CGColor(srgbRed: CGFloat(v >> 24 & 0xFF) / 255, green: CGFloat(v >> 16 & 0xFF) / 255,
-                                         blue: CGFloat(v >> 8 & 0xFF) / 255, alpha: CGFloat(v & 0xFF) / 255))
-                ctx.fill(CGRect(x: ox + Double(px + dx) * z, y: oy + Double(py + dy) * z, width: z, height: z))
-            } }
+            paint(canvas, x: ox + Double(dx) * z, y: oy + Double(dy) * z)
         }
+    }
+    // What's left of each animal: its fur color and a skeleton sized to it.
+    drawText("Leftovers, by meal", at: CGPoint(x: 12, y: labelHeight + cellH + 6), size: 18, in: ctx, bold: true)
+    for (c, meal) in meals.enumerated() {
+        let ox = Double(c) * leftoverW, oy = labelHeight * 2 + cellH
+        ctx.setFillColor(VectorStyle.cg(c % 2 == 0 ? RGB(0xE9E6DF) : RGB(0xEFEDE7)))
+        ctx.fill(CGRect(x: ox, y: oy, width: leftoverW, height: cellH))
+        var pose = tigerFrames[tigerFrames.count - 2]
+        if case let .gore(f, _) = pose.gear { pose.gear = .gore(f, meal: meal) }
+        paint(PetArt.render(pose, animal: .tiger), x: ox, y: oy)
+        drawText(meal.title, at: CGPoint(x: ox + 8, y: oy + 6), size: 14, in: ctx)
+    }
+    func paint(_ canvas: ColorCanvas, x: Double, y: Double) {
+        for py in 0..<canvas.height { for px in 0..<canvas.width {
+            let v = canvas[px, py]
+            guard v & 0xFF != 0 else { continue }
+            ctx.setFillColor(CGColor(srgbRed: CGFloat(v >> 24 & 0xFF) / 255, green: CGFloat(v >> 16 & 0xFF) / 255,
+                                     blue: CGFloat(v >> 8 & 0xFF) / 255, alpha: CGFloat(v & 0xFF) / 255))
+            ctx.fill(CGRect(x: x + Double(px) * z, y: y + Double(py) * z, width: z, height: z))
+        } }
     }
     save(ctx, "tiger-eats.png")
 }
