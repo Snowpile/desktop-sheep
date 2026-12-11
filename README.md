@@ -5,7 +5,7 @@ inspired by classic 90s desktop pets. All art and code are original.
 
 The sheep wanders along the bottom of the screen (just above the Dock) and along the top edges of
 your windows. It walks, runs, sits, falls asleep, grazes and bleats, and tumbles down when the
-window it was standing on moves or closes. Pick it up with the mouse and drop or throw it anywhere.
+window it was standing on moves or closes. Click a pet to pet it, or pick it up with the mouse and drop or throw it anywhere.
 
 ## Features
 

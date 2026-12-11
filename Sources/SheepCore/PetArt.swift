@@ -216,6 +216,7 @@ public enum PetArt {
         case .hunt: return 14
         case .devour: return 5
         case .eaten: return 5
+        case .petted: return 5
         }
     }
 
@@ -264,6 +265,7 @@ public enum PetArt {
         case .ride: return sitFrames.map { var p = $0; p.shadow = false; p.eyes = $0.earUp ? .happy : .open; return p }
         case .hunt: return runFrames.map { var p = $0; p.mouthOpen = true; p.earUp = true; p.headDY += 1; return p }
         case .devour: return devourFrames
+        case .petted: return pettedFrames
         case .eaten: return gulpFrames
         }
     }
@@ -503,6 +505,18 @@ public enum PetArt {
             $0.headDX = 1
             $0.headDY = i % 2 == 0 ? 1 : 2
             $0.eyes = .happy
+            $0.tailDY = i % 2 == 0 ? -1 : 0
+            $0.gear = .hearts(i)
+        }
+    }
+
+    /// Being petted: eyes squeezed happy, a little bounce, tail wagging, hearts rising.
+    private static let pettedFrames: [Pose] = (0..<4).map { i in
+        make {
+            $0.headDY = i % 2 == 0 ? 0 : 1
+            $0.bodyDY = i % 2 == 0 ? 0 : 1
+            $0.eyes = .happy
+            $0.earUp = i % 2 == 0
             $0.tailDY = i % 2 == 0 ? -1 : 0
             $0.gear = .hearts(i)
         }

@@ -19,6 +19,8 @@ public enum Behavior: String, CaseIterable, Codable, Sendable {
     case peek, menuNap
     /// A tiger chasing down another pet, then gulping it; the eaten pet is away for a while.
     case hunt, devour, eaten
+    /// Clicked by the user: a happy wiggle with hearts.
+    case petted
 
     /// Behaviors that happen while standing on something.
     public var isGrounded: Bool {
@@ -352,6 +354,16 @@ public struct Pet: Sendable {
         if abs(newX - x) > 0.5 { facing = newX > x ? .right : .left }
         x = newX
         y = newY
+    }
+
+    /// A click without a drag: be happy for a moment where it stands.
+    public mutating func bePetted() {
+        guard behavior == .dragged || behavior.isGrounded,
+              behavior != .eaten, behavior != .devour else { return }
+        vx = 0
+        vy = 0
+        partnerID = nil
+        setBehavior(.petted, duration: Self.durationRange(for: .petted).lowerBound)
     }
 
     public mutating func endDrag() {
@@ -708,6 +720,7 @@ public struct Pet: Sendable {
         .peek: [(.walk, 100)],
         .hunt: [(.call, 60), (.stand, 40)],
         .devour: [(.sit, 60), (.stand, 40)],
+        .petted: [(.stand, 40), (.sit, 30), (.walk, 30)],
     ]
 
     /// Extra solo options mixed into the table above (kept separate so the original weights
@@ -758,6 +771,7 @@ public struct Pet: Sendable {
         case .hunt: return 6...9
         case .devour: return 4...4
         case .eaten: return 8...14
+        case .petted: return 1.6...1.6
         case .fall, .dragged, .parachute, .meteor, .jetpack, .countdown, .finale, .climb: return .infinity ... .infinity
         }
     }

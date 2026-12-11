@@ -266,3 +266,26 @@ private func pet(_ x: Double, _ behavior: Behavior = .walk, facing: Facing = .ri
         }
     }
 }
+
+@Suite struct PettingTests {
+    let world = World(screens: [screen], windowTops: [], windows: [])
+
+    @Test func clickingAStandingPetMakesItHappyThenItCarriesOn() {
+        var pets = [pet(400, .walk, id: 1)]
+        pets[0].beginDrag()
+        pets[0].bePetted()
+        #expect(pets[0].behavior == .petted)
+        #expect(PetArt.frames(for: .petted).allSatisfy { $0.eyes == .happy })
+        simulate(&pets, in: world, seconds: 1.5)
+        #expect(pets[0].behavior == .petted)
+        #expect(pets[0].x == 400)
+        simulate(&pets, in: world, seconds: 1)
+        #expect(pets[0].behavior != .petted)
+    }
+
+    @Test func petsBeingEatenCannotBePetted() {
+        var pets = [pet(400, .eaten, id: 1)]
+        pets[0].bePetted()
+        #expect(pets[0].behavior == .eaten)
+    }
+}

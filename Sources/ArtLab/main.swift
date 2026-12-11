@@ -110,7 +110,7 @@ do {
     let picks: [(String, Behavior, Int)] = [
         ("stand", .stand, 0), ("walk", .walk, 1), ("run", .run, 0), ("sit", .sit, 0), ("sleep", .sleep, 3),
         ("eat", .eat, 1), ("call", .call, 4), ("climb", .climb, 1), ("hang", .hang, 0), ("tumble", .tumble, 2),
-        ("dig", .dig, 0), ("butterfly", .butterfly, 2), ("nuzzle", .nuzzle, 2), ("play-fight", .playFight, 2),
+        ("dig", .dig, 0), ("butterfly", .butterfly, 2), ("nuzzle", .nuzzle, 2), ("petted", .petted, 1), ("play-fight", .playFight, 2),
         ("startled", .startled, 2), ("parachute", .parachute, 0), ("meteor", .meteor, 1), ("jetpack", .jetpack, 0),
         ("impact", .impact, 3), ("countdown", .countdown, 0),
     ]
@@ -217,7 +217,7 @@ do {
 // Activities up close: four frames each for a sheep and a cat, 4x.
 do {
     let picks: [(String, Behavior)] = [
-        ("dig", .dig), ("butterfly", .butterfly), ("nuzzle", .nuzzle), ("play-fight", .playFight),
+        ("dig", .dig), ("butterfly", .butterfly), ("nuzzle", .nuzzle), ("petted", .petted), ("play-fight", .playFight),
         ("startled", .startled), ("climb", .climb), ("hang", .hang), ("tumble", .tumble),
     ]
     let animals: [Animal] = [.sheep, .cat], frameCount = 4
