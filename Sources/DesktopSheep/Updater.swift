@@ -48,12 +48,16 @@ final class Updater {
     private func finish(_ outcome: Outcome, manual: Bool) {
         switch outcome {
         case let .rebuilt(app):
-            // Start the new build once this one has quit.
-            let relaunch = Process()
-            relaunch.executableURL = URL(fileURLWithPath: "/bin/sh")
-            relaunch.arguments = ["-c", "sleep 1; open \"$0\"", app.path]
-            try? relaunch.run()
-            NSApp.terminate(nil)
+            // Launch the new build through LaunchServices, then quit. A child process would die
+            // with this app's launchd job and never start the new build.
+            let config = NSWorkspace.OpenConfiguration()
+            config.createsNewApplicationInstance = true
+            NSWorkspace.shared.openApplication(at: app, configuration: config) { _, error in
+                Task { @MainActor in
+                    if let error { self.alert("Updated, but couldn't restart", error.localizedDescription) }
+                    NSApp.terminate(nil)
+                }
+            }
         case .upToDate:
             if manual { alert("Desktop Sheep is up to date.") }
         case let .skipped(reason), let .failed(reason):
