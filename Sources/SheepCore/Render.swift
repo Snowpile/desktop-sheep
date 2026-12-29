@@ -142,6 +142,11 @@ extension PetArt {
         drawGearInFront(&front, pose.gear)
         drawFinaleFront(&front, pose.finale)
         composite(front, onto: &out, fur: fur)
+        var crisp = PixelCanvas(width: width, height: height)
+        drawCrispGear(&crisp, pose.gear, lift: pose.lift)
+        for y in 0..<height { for x in 0..<width where crisp.pixel(x, y) != 0 {
+            out.blend(x, y, paletteRGB(crisp.pixel(x, y)))
+        } }
         if case let .blast(f) = pose.finale { drawBlast(&out, frame: f) }
 
         if pose.rotation % 4 != 0 {
@@ -158,6 +163,15 @@ extension PetArt {
         c.originX = bodyOrigin.x
         c.originY = bodyOrigin.y - lift
         return c
+    }
+
+    /// The sprite pixel at the center of body-space pixel (x, y) of an effect layer raised by `lift`: lets
+    /// props drawn at sprite resolution sit where the scaled layers put them.
+    static func spritePoint(_ x: Int, _ y: Int, lift: Int = 0) -> (x: Int, y: Int) {
+        let lx = Double(x + bodyOrigin.x) + 0.5, ly = Double(y + bodyOrigin.y - lift) + 0.5
+        let sx = Double(width) / 2 + (lx - Double(bodyOrigin.x + 18)) * layerScale
+        let sy = Double(groundRow) - (Double(layerSize) - ly) * layerScale
+        return (Int(sx.rounded(.down)), Int(sy.rounded(.down)))
     }
 
     /// Scales an effect layer onto the sprite so its ground and pet center line up with the rig's.

@@ -21,11 +21,7 @@ extension PetArt {
         if case let .jetpack(frame) = gear { drawJetFlame(&c, frame: frame) }
         switch gear {
         case let .countdown(n): drawCountdown(&c, digit: n)
-        case let .hearts(f): drawHearts(&c, frame: f)
-        case let .butterfly(f): drawButterfly(&c, frame: f)
         case let .scuffle(f): drawScuffle(&c, frame: f)
-        case .alert: drawAlert(&c)
-        case let .dirt(f): drawDirt(&c, frame: f)
         case let .gore(f, meal): drawGore(&c, frame: f, size: PetArt.bodyLength(meal) / PetArt.bodyLength(.sheep))
         default: break
         }
@@ -73,57 +69,94 @@ extension PetArt {
         if f % 2 == 1 { c.fill(x: 33, y: 15, width: 2, height: 2, 6) }
     }
 
-    static func heart(_ c: inout PixelCanvas, x: Int, y: Int, _ color: UInt8 = 6) {
-        c.plot([(x, y), (x + 2, y), (x - 1, y + 1), (x, y + 1), (x + 1, y + 1), (x + 2, y + 1),
-                (x + 3, y + 1), (x, y + 2), (x + 1, y + 2), (x + 2, y + 2), (x + 1, y + 3)], color)
+    /// Small props drawn straight at sprite resolution, so every pixel is the same size.
+    static func drawCrispGear(_ c: inout PixelCanvas, _ gear: Pose.Gear, lift: Int) {
+        let at = { (x: Int, y: Int) in spritePoint(x, y, lift: lift) }
+        switch gear {
+        case let .hearts(f): drawHearts(&c, frame: f, at: at)
+        case let .butterfly(f): drawButterfly(&c, frame: f, at: at)
+        case .alert: drawAlert(&c, at: at)
+        case let .dirt(f): drawDirt(&c, frame: f, at: at)
+        default: break
+        }
+    }
+
+    /// Copies a picture onto the canvas with its top-left at (x, y); "." is transparent.
+    static func stamp(_ c: inout PixelCanvas, _ rows: [String], x: Int, y: Int, _ colors: [Character: UInt8]) {
+        for (dy, row) in rows.enumerated() {
+            for (dx, ch) in row.enumerated() { if let i = colors[ch] { c[x + dx, y + dy] = i } }
+        }
     }
 
     /// Hearts rising from between the two pets, red with a pink shine.
-    private static func drawHearts(_ c: inout PixelCanvas, frame f: Int) {
+    private static func drawHearts(_ c: inout PixelCanvas, frame f: Int, at: (Int, Int) -> (x: Int, y: Int)) {
+        let heart = [".RR.RR.",
+                     "RPRRRRR",
+                     "RRRRRRR",
+                     ".RRRRR.",
+                     "..RRR..",
+                     "...R..."]
         for (x, y) in [(33, -1 - f)] + (f >= 2 ? [(38, -4 - (f - 2))] : []) {
-            heart(&c, x: x, y: y, 21)
-            c[x, y] = 6
+            let p = at(x, y)
+            stamp(&c, heart, x: p.x - 2, y: p.y - 1, ["R": 21, "P": 6])
         }
     }
 
     /// Dirt clods thrown back between the hind legs, and a growing mound in front.
-    private static func drawDirt(_ c: inout PixelCanvas, frame f: Int) {
+    private static func drawDirt(_ c: inout PixelCanvas, frame f: Int, at: (Int, Int) -> (x: Int, y: Int)) {
         // Clods spray up from the front paws and arc back over the pet, further along every frame.
         for i in 0..<5 {
             let t = Double((f + i) % 5) / 4 // 0 = leaving the paws, 1 = landing behind
-            let x = 30 - Int(t * 34), y = ground - 3 - Int(sin(t * .pi) * 30)
-            let big = i % 2 == 0
-            c.fill(x: x, y: y, width: big ? 2 : 1, height: big ? 2 : 1, big ? 36 : 35)
+            let p = at(30 - Int(t * 34), ground - 3 - Int(sin(t * .pi) * 30))
+            if i % 2 == 0 {
+                stamp(&c, ["LD.", "DDD", ".DD"], x: p.x - 1, y: p.y - 1, ["L": 35, "D": 36])
+            } else {
+                c.fill(x: p.x, y: p.y, width: 2, height: 2, 35)
+            }
         }
         // A dark hole under the front paws with a mound piling up beside it.
-        c.fill(x: 29, y: ground, width: 7, height: 1, 36)
-        let pile = 2 + f % 2
-        c.ellipse(cx: 37, cy: ground, rx: 3, ry: pile, 35)
-        c.fill(x: 36, y: ground - pile, width: 2, height: 1, 36)
+        let hole = (at(29, ground), at(35, ground)), base = hole.0.y
+        c.fill(x: hole.0.x - 1, y: base, width: hole.1.x - hole.0.x + 2, height: 1, 36)
+        let pile = 3 + f % 2, mound = at(37, ground).x
+        var heap = PixelCanvas(width: 9, height: pile + 1)
+        heap.ellipse(cx: 4, cy: pile, rx: 4, ry: pile, 35)
+        for y in 0...pile { for x in 0..<9 where heap.pixel(x, y) != 0 { c[mound - 4 + x, base - pile + y] = 35 } }
+        c.fill(x: mound - 1, y: base - pile, width: 3, height: 1, 36)
+        c.plot([(mound + 2, base - pile + 2), (mound - 3, base - 1)], 36)
     }
 
-    /// A butterfly fluttering just ahead of the pet's nose.
     /// A butterfly looping just ahead of and above the pet's nose.
-    private static func drawButterfly(_ c: inout PixelCanvas, frame f: Int) {
+    private static func drawButterfly(_ c: inout PixelCanvas, frame f: Int, at: (Int, Int) -> (x: Int, y: Int)) {
         let path = [(36, 6), (38, 4), (40, 3), (41, 5), (40, 7), (38, 8), (36, 9), (35, 7)]
-        let (x, y) = path[f % path.count]
-        // Body and antennae.
-        c.fill(x: x, y: y - 1, width: 1, height: 4, 1)
-        c.plot([(x - 1, y - 3), (x + 1, y - 3), (x - 1, y - 2), (x + 1, y - 2)].enumerated().filter { $0.offset < 2 || f % 2 == 0 }.map(\.element), 1)
-        if f % 2 == 0 {
-            // Wings open: big orange forewings with a yellow spot, small hindwings.
-            for side in [-1, 1] {
-                let near = side < 0 ? x - 3 : x + 1
-                c.fill(x: near, y: y - 2, width: 3, height: 3, 22)
-                c.plot([(side < 0 ? x - 3 : x + 3, y - 2)], 28)
-                c[side < 0 ? x - 2 : x + 2, y - 1] = 26
-                c.fill(x: side < 0 ? x - 2 : x + 1, y: y + 1, width: 2, height: 2, 28)
-            }
-        } else {
-            // Wings folded up together.
-            c.fill(x: x - 2, y: y - 3, width: 2, height: 3, 22)
-            c.fill(x: x + 1, y: y - 3, width: 2, height: 3, 22)
-            c.plot([(x - 1, y), (x + 1, y)], 28)
+        let (x, y) = path[f % path.count], p = at(x, y)
+        let open = ["1.....1..",
+                    ".1...1...",
+                    "RO.1.OR..",
+                    "OYO1OYO..",
+                    "OOO1OOO..",
+                    ".RR1RR...",
+                    ".RR.RR..."]
+        let folded = ["1...1",
+                      ".1.1.",
+                      ".O.O.",
+                      "OOROO",
+                      "OYOYO",
+                      ".O1O.",
+                      "..1..",
+                      "..1.."]
+        let colors: [Character: UInt8] = ["1": 1, "O": 22, "Y": 26, "R": 28]
+        if f % 2 == 0 { stamp(&c, open, x: p.x - 3, y: p.y - 4, colors) }
+        else { stamp(&c, folded, x: p.x - 2, y: p.y - 5, colors) }
+    }
+
+    /// A startled "!" with little shock lines either side.
+    private static func drawAlert(_ c: inout PixelCanvas, at: (Int, Int) -> (x: Int, y: Int)) {
+        let top = -9, p = at(32, top)
+        stamp(&c, ["1111", "1RR1", "1RR1", "1RR1", "1RR1", "1RR1", "1RR1", "1RR1", "1111",
+                   "....", "1111", "1RR1", "1RR1", "1111"], x: p.x - 1, y: p.y, ["1": 1, "R": 21])
+        for (from, to) in [((27, top + 2), (28, top + 4)), ((37, top + 2), (36, top + 4)), ((26, top + 7), (28, top + 7)), ((38, top + 7), (36, top + 7))] {
+            let a = at(from.0, from.1), b = at(to.0, to.1)
+            line(&c, from: (a.x, a.y), to: (b.x, b.y), 1)
         }
     }
 
@@ -148,20 +181,6 @@ extension PetArt {
         let paw = [(46, 21), (33, 27), (43, 17), (37, 30)][f % 4]
         c.fill(x: paw.0, y: paw.1, width: 2, height: 2, 1)
     }
-
-    /// A red "!" over the head.
-    /// A small red "!" over the head with shock lines bursting out around it.
-    private static func drawAlert(_ c: inout PixelCanvas) {
-        let top = -9
-        c.fill(x: 31, y: top, width: 3, height: 7, 1)
-        c.fill(x: 31, y: top + 8, width: 3, height: 3, 1)
-        c.fill(x: 32, y: top + 1, width: 1, height: 5, 21)
-        c[32, top + 9] = 21
-        for (from, to) in [((27, top + 2), (28, top + 4)), ((37, top + 2), (36, top + 4)), ((26, top + 7), (28, top + 7)), ((38, top + 7), (36, top + 7))] {
-            line(&c, from: from, to: to, 1)
-        }
-    }
-
 
     /// Straight pixel line (Bresenham).
     static func line(_ c: inout PixelCanvas, from a: (Int, Int), to b: (Int, Int), _ color: UInt8) {
